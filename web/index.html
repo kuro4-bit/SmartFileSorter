@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="sorter-token" content="__SORTER_TOKEN__">
+    <title>Smart File Sorter</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="#dashboard">
+            <span class="brand-icon" aria-hidden="true">✦</span>
+            <span>Smart File<br>Sorter</span>
+        </a>
+        <nav aria-label="Menu chính">
+            <a href="#dashboard" data-view="dashboard" aria-current="page"><span aria-hidden="true">▦</span> Tổng quan</a>
+            <a href="#history" data-view="history"><span aria-hidden="true">↶</span> Lịch sử dọn</a>
+            <a href="#trash" data-view="trash"><span aria-hidden="true">▤</span> Thùng rác</a>
+            <a href="#settings" data-view="settings"><span aria-hidden="true">☷</span> Luật &amp; cài đặt</a>
+        </nav>
+        <div class="local"><span class="led" aria-hidden="true"></span> Chạy trên máy của bạn</div>
+    </aside>
+    <main>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <section id="dashboard" aria-labelledby="dashboard-title">
+            <header class="page-head">
+                <div>
+                    <h1 id="dashboard-title">Dọn dẹp tệp</h1>
+                    <p>Xem tệp sẽ đi đâu trước khi dọn Downloads và Desktop.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="secondary" id="undo" disabled><span aria-hidden="true">↶</span> Hoàn tác</button>
+                    <button type="button" class="secondary" id="open-trash" disabled>Mở thùng rác</button>
+                    <button type="button" class="secondary danger-label" id="empty-trash" disabled>Dọn sạch thùng rác</button>
+                </div>
+            </header>
+            <div class="sources">
+                <article class="source-card">
+                    <span class="source-icon downloads" aria-hidden="true">↓</span>
+                    <div><h2>Downloads</h2><p id="path-downloads">Đang tải…</p></div>
+                </article>
+                <article class="source-card">
+                    <span class="source-icon desktop" aria-hidden="true">▱</span>
+                    <div><h2>Desktop</h2><p id="path-desktop">Đang tải…</p></div>
+                </article>
+            </div>
+            <section class="panel preview" aria-labelledby="preview-title">
+                <header class="panel-head">
+                    <div>
+                        <h2 id="preview-title">Xem trước</h2>
+                        <p id="summary">Quét hai thư mục để tìm các tệp phù hợp với luật.</p>
+                    </div>
+                    <button class="primary" type="button" id="scan" disabled><span aria-hidden="true">↻</span> Quét thư mục</button>
+                </header>
+                <div id="preview-errors" class="issues" hidden></div>
+                <div id="empty" class="empty-state">
+                    <span class="empty-icon" aria-hidden="true">⌕</span>
+                    <p>Chưa có bản xem trước</p>
+                    <small>Các tệp và vị trí đích sẽ xuất hiện tại đây.</small>
+                </div>
+                <div id="moves" hidden>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th scope="col">Tệp</th><th scope="col">Luật</th><th scope="col">Thư mục đích</th></tr></thead>
+                            <tbody id="move-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <section id="installers" class="installers" aria-labelledby="installer-title" hidden>
+                    <h3 id="installer-title">Bộ cài cũ</h3>
+                    <p>Chọn tệp để chuyển vào thùng rác của ứng dụng. Bạn có thể khôi phục trong Lịch sử dọn.</p>
+                    <div id="installer-list"></div>
+                </section>
+                <footer class="panel-foot">
+                    <span id="selection">Chưa có tệp được chọn để dọn</span>
+                    <button type="button" id="clean" class="primary" disabled>Dọn ngay <span aria-hidden="true">→</span></button>
+                </footer>
+            </section>
+            <section id="last-run" class="last-run" hidden>
+                <span aria-hidden="true" class="history-icon">↶</span>
+                <div><h2>Lần dọn gần nhất</h2><p id="last-summary"></p></div>
+            </section>
+            <details class="panel guide" id="guide">
+                <summary>Hướng dẫn sử dụng</summary>
+                <ol>
+                    <li>Mở <strong>Luật &amp; cài đặt</strong> để chọn thư mục nguồn và sửa thứ tự luật.</li>
+                    <li>Bấm <strong>Quét thư mục</strong> để kiểm tra từng tệp và đường dẫn đích.</li>
+                    <li>Tích những bộ cài cũ bạn muốn đưa vào thùng rác của ứng dụng, rồi bấm <strong>Dọn ngay</strong>.</li>
+                    <li>Bấm <strong>Hoàn tác</strong> ở Tổng quan để trả tệp của đợt gần nhất. Mở <strong>Lịch sử dọn</strong> để xem và chọn đợt cũ.</li>
+                    <li>Mở tab <strong>Thùng rác</strong> để chọn từng tệp cần xóa. <strong>Dọn sạch thùng rác</strong> ở Tổng quan xóa toàn bộ sau khi bạn xác nhận.</li>
+                </ol>
+                <p>Mỗi lần bấm <strong>Dọn ngay</strong> tạo một đợt riêng. Lịch sử được lưu qua các lần mở app. Nếu vị trí gốc đã có tệp, ứng dụng báo xung đột để bạn kiểm tra.</p>
+            </details>
+        </section>
+        <section id="history" aria-labelledby="history-title" hidden>
+            <header class="page-head">
+                <div>
+                    <h1 id="history-title">Lịch sử dọn</h1>
+                    <p>Mở danh sách tệp hoặc hoàn tác một đợt dọn đã lưu.</p>
+                </div>
+                <button type="button" class="secondary" id="history-refresh" disabled>Làm mới</button>
+            </header>
+            <p id="history-empty" class="panel history-empty">Đang tải lịch sử…</p>
+            <div id="history-list" class="history-list"></div>
+        </section>
+        <section id="trash" aria-labelledby="trash-title" hidden>
+            <header class="page-head">
+                <div>
+                    <h1 id="trash-title">Thùng rác</h1>
+                    <p>Chọn tệp để xóa vĩnh viễn khỏi Smart File Sorter.</p>
+                </div>
+                <button type="button" class="secondary" id="trash-refresh" disabled>Làm mới</button>
+            </header>
+            <div class="panel">
+                <header class="panel-head">
+                    <p id="trash-count" aria-live="polite">Đang tải danh sách…</p>
+                    <button type="button" class="primary danger" id="delete-trash-files" disabled>Xóa mục đã chọn</button>
+                </header>
+                <div id="trash-errors" class="issues" hidden></div>
+                <p id="trash-empty" class="empty-state" hidden>Thùng rác đang trống.</p>
+                <div id="trash-files" class="table-wrap" hidden>
+                    <table class="trash-table">
+                        <thead><tr><th scope="col">Chọn</th><th scope="col">Tệp</th><th scope="col">Vị trí gốc</th></tr></thead>
+                        <tbody id="trash-items"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="settings" aria-labelledby="settings-title" hidden>
+            <header class="page-head">
+                <div>
+                    <h1 id="settings-title">Luật &amp; cài đặt</h1>
+                    <p>Mỗi tệp dùng luật phù hợp đầu tiên, theo thứ tự từ trên xuống.</p>
+                </div>
+                <button type="submit" form="settings-form" class="primary" id="save">Lưu cài đặt</button>
+            </header>
+            <form id="settings-form">
+                <section class="panel settings-panel" aria-labelledby="source-settings-title">
+                    <h2 id="source-settings-title">Thư mục nguồn</h2>
+                    <div class="field-row">
+                        <label>Downloads <input name="downloads" required spellcheck="false"></label>
+                        <label>Desktop <input name="desktop" required spellcheck="false"></label>
+                    </div>
+                    <label class="age">Tuổi tối thiểu của bộ cài (ngày)
+                        <input name="installer_days" type="number" min="1" max="3650" required>
+                    </label>
+                    <p>Tính theo ngày sửa đổi của tệp .exe và .msi.</p>
+                </section>
+                <section class="panel rules-panel" aria-labelledby="rules-title">
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="rules-title">Luật phân loại</h2>
+                            <p>Đích tương đối tính từ thư mục nguồn. Có thể dùng <code>{YYYY-MM}</code> hoặc <code>{YYYY-MM-DD}</code> theo ngày sửa đổi.</p>
+                        </div>
+                        <button class="secondary" id="add-rule" type="button">＋ Thêm luật</button>
+                    </div>
+                    <div id="rule-list"></div>
+                </section>
+            </form>
+        </section>
+    </main>
+    <dialog class="confirm-dialog" id="empty-trash-confirm" aria-labelledby="empty-trash-title" aria-describedby="empty-trash-description">
+        <h2 id="empty-trash-title">Dọn sạch thùng rác?</h2>
+        <p id="empty-trash-description">Thao tác này xóa vĩnh viễn toàn bộ nội dung trong thùng rác của Smart File Sorter.</p>
+        <form method="dialog" class="dialog-actions">
+            <button type="submit" class="secondary" value="cancel" autofocus>Hủy</button>
+            <button type="submit" class="primary danger" value="empty">Xóa vĩnh viễn</button>
+        </form>
+    </dialog>
+    <template id="history-template">
+        <article class="panel history-batch">
+            <header class="history-head">
+                <div>
+                    <h2 tabindex="-1"><time></time></h2>
+                    <p class="history-counts"></p>
+                </div>
+                <button type="button" class="secondary" data-undo-batch>Hoàn tác đợt này</button>
+            </header>
+            <details>
+                <summary>Xem tệp</summary>
+                <p class="history-file-status" role="status">Đang tải danh sách tệp…</p>
+                <div class="table-wrap" hidden>
+                    <table>
+                        <thead><tr><th scope="col">Tệp</th><th scope="col">Vị trí gốc</th><th scope="col">Đích khi dọn</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </details>
+        </article>
+    </template>
+    <template id="rule-template">
+        <fieldset class="rule">
+            <legend></legend>
+            <div class="rule-actions">
+                <button type="button" class="small secondary" data-action="up" aria-label="Tăng ưu tiên" title="Tăng ưu tiên">↑</button>
+                <button type="button" class="small secondary" data-action="down" aria-label="Giảm ưu tiên" title="Giảm ưu tiên">↓</button>
+                <button type="button" class="small secondary remove" data-action="remove">Xóa</button>
+            </div>
+            <div class="field-row">
+                <label>Tên luật <input data-field="name" required></label>
+                <label>Áp dụng cho
+                    <select data-field="scope">
+                        <option value="all">Cả hai thư mục</option>
+                        <option value="downloads">Downloads</option>
+                        <option value="desktop">Desktop</option>
+                    </select>
+                </label>
+                <label>Tên chứa <input data-field="contains" placeholder="Ví dụ baogia"></label>
+                <label>Đuôi tệp <input data-field="extensions" spellcheck="false" placeholder="Ví dụ xlsx, pdf"></label>
+                <label class="wide">Thư mục đích <input data-field="destination" spellcheck="false" required></label>
+            </div>
+        </fieldset>
+    </template>
+</body>
+</html>
